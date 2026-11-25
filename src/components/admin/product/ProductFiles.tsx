@@ -24,12 +24,12 @@ import {
   SectionPanelTitle,
 } from "@/components/ui/SectionPanel"
 
-type Stage = "pending" | "authorizing" | "uploading" | "confirming" | "completed" | "failed";
+type Stage = "pending" | "authorizing" | "uploading" | "confirming" | "failed";
 type QueuedFile = { id: number; file: File; preview?: string | null; stage: Stage; error?: string };
 
 const labels: Record<Stage, string> = {
   pending: "Pending", authorizing: "Requesting authorization", uploading: "Uploading to R2",
-  confirming: "Confirming", completed: "Completed", failed: "Failed",
+  confirming: "Confirming", failed: "Failed",
 };
 
 function formatSize(bytes: number): string {
@@ -70,6 +70,8 @@ export function ProductFiles({ productId }: { productId: string }) {
   const batchActive = useRef(false);
   const activeUploads = useRef(new Set<number>());
   const nextId = useRef(0);
+  const queuedKeys = useRef(new Set<string>());
+  const previews = useRef(new Set<string>());
   const [fileToDelete, setFileToDelete] = useState<AdminProductFile | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleting = useRef(false);
@@ -98,6 +100,7 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   useEffect(() => { void refresh(); }, [productId]);
+  useEffect(() => () => { previews.current.forEach(URL.revokeObjectURL); }, []);
 
   async function saveOrder() {
     if (!orderPending || orderSavingRef.current || batchActive.current || deleting.current) return;
@@ -125,19 +128,31 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   function addFiles(selected: FileList | File[]) {
-    const incoming = Array.from(selected);
-    setQueue((current) => {
-      const seen = new Set(current.map((item) => queueKey(item.file)));
-      const added: QueuedFile[] = [];
-      for (const file of incoming) {
-        const key = queueKey(file);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const error = validateProductFile(file);
-        added.push({ id: nextId.current++, file, stage: error ? "failed" : "pending", ...(error ? { error } : {}) });
-      }
-      return [...current, ...added];
-    });
+    const added: QueuedFile[] = [];
+    for (const file of Array.from(selected)) {
+      const key = queueKey(file);
+      if (queuedKeys.current.has(key)) continue;
+      queuedKeys.current.add(key);
+      const preview = /\.(png|svg)$/i.test(file.name) ? URL.createObjectURL(file) : undefined;
+      if (preview) previews.current.add(preview);
+      const error = validateProductFile(file);
+      added.push({ id: nextId.current++, file, preview, stage: error ? "failed" : "pending", ...(error ? { error } : {}) });
+    }
+    if (added.length > 0) setQueue((current) => [...current, ...added]);
+  }
+
+  function discardQueuedFile(item: QueuedFile) {
+    setQueue((current) => current.filter((queued) => queued.id !== item.id));
+    queuedKeys.current.delete(queueKey(item.file));
+    if (item.preview) {
+      previews.current.delete(item.preview);
+      URL.revokeObjectURL(item.preview);
+    }
+  }
+
+  function removeQueuedFile(item: QueuedFile) {
+    if (batchActive.current || activeUploads.current.has(item.id)) return;
+    discardQueuedFile(item);
   }
 
   async function process(item: QueuedFile): Promise<boolean> {
@@ -147,7 +162,7 @@ export function ProductFiles({ productId }: { productId: string }) {
     changeItem(item.id, { stage: "authorizing", error: undefined });
     try {
       const confirmed = await uploadProductFile(productId, item.file, (stage) => changeItem(item.id, { stage }));
-      changeItem(item.id, { stage: "completed" });
+      discardQueuedFile(item);
       setFiles((current) => [...current.filter((file) => file.id !== confirmed.id), confirmed]);
       setSavedOrder((current) => current.includes(confirmed.id) ? current : [...current, confirmed.id]);
       setDraftOrder((current) => current.includes(confirmed.id) ? current : [...current, confirmed.id]);
@@ -258,7 +273,7 @@ export function ProductFiles({ productId }: { productId: string }) {
           remove={{
             show: (item) => !activeUploads.current.has(item.id),
             disabled: () => isBatchActive || orderSaving,
-            onClick: (item) => setQueue((current) => current.filter((queued) => queued.id !== item.id)),
+            onClick: removeQueuedFile,
           }}
         />
         <OrderChangeConfirmation

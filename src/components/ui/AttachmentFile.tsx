@@ -46,6 +46,22 @@ type AttachmentFileProps<T extends QueuedAttachment> = {
   className?: string
 }
 
+function QueuePreview({ src, fallback }: { src?: string | null; fallback?: string }) {
+  const [failedUrls, setFailedUrls] = useState<string[]>([])
+  const imageSrc = [src, fallback].find((url) => url && !failedUrls.includes(url))
+
+  if (!imageSrc) return <FileUp className="size-16 shrink-0 text-muted-foreground" />
+
+  return (
+    <img
+      src={imageSrc}
+      alt="Selected preview"
+      className="size-16 rounded object-cover"
+      onError={() => setFailedUrls((current) => current.includes(imageSrc) ? current : [...current, imageSrc])}
+    />
+  )
+}
+
 function AttachmentFile<T extends QueuedAttachment>({
   accept,
   buttonLabel,
@@ -116,7 +132,7 @@ function AttachmentFile<T extends QueuedAttachment>({
             <div className={queueItemsClassName ?? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:gap-8"}>
               {queue.map((item) => {
                 const size = sizeLabel?.(item)
-                const previewUrl = preview?.(item) || previewFallback
+                const previewUrl = preview?.(item)
                 const isPrimary = primary?.value(item)
                 const showAlternativeText = alternativeText && (alternativeText.show?.(item) ?? true)
                 const showRetry = retry && (retry.show?.(item) ?? true)
@@ -125,20 +141,7 @@ function AttachmentFile<T extends QueuedAttachment>({
                   <Card key={item.id} className="w-full">
                     <CardContent>
                       <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
-                        {previewUrl ? (
-                          <img
-                            src={previewUrl}
-                            alt="Selected preview"
-                            className="size-16 rounded object-cover"
-                            onError={(event) => {
-                              if (previewFallback && event.currentTarget.getAttribute("src") !== previewFallback) {
-                                event.currentTarget.src = previewFallback
-                              }
-                            }}
-                          />
-                        ) : (
-                          <FileUp className="size-16 shrink-0 text-muted-foreground" />
-                        )}
+                        <QueuePreview src={previewUrl} fallback={previewFallback} />
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="truncate text-sm font-medium" title={item.file.name}>{item.file.name}</p>
                           <p className="text-xs text-muted-foreground" role="status">
