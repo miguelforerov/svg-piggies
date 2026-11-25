@@ -284,7 +284,6 @@ export function ProductFiles({ productId }: { productId: string }) {
           onSave={() => void saveOrder()}
         />
         <div>
-          {notice && <p role="status" className="mt-3 rounded-lg border border-border p-3 text-sm">{notice}</p>}
           {orderError && <p role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{orderError}</p>}
           {loading && <p className="mt-3 text-sm text-muted-foreground">Loading files...</p>}
           {loadError && <p role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{loadError}</p>}
