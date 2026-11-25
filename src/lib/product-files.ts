@@ -111,6 +111,21 @@ export async function getProductFiles(productId: string): Promise<AdminProductFi
   return files;
 }
 
+export async function reorderProductFiles(productId: string, fileIds: string[]): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${pathFor(productId)}/order`, {
+      method: "PUT",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ fileIds }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ProductFileApiError(0);
+  }
+  if (response.status !== 204) throw new ProductFileApiError(response.status);
+}
+
 export async function deleteProductFile(productId: string, fileId: string): Promise<void> {
   let response: Response;
   try {

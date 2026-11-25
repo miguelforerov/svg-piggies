@@ -341,9 +341,11 @@ type Collection struct {
 
 // ConfirmProductFileUploadInput defines model for ConfirmProductFileUploadInput.
 type ConfirmProductFileUploadInput struct {
-	DisplayName  *string `json:"displayName,omitempty"`
-	DisplayOrder *int    `json:"displayOrder,omitempty"`
-	UploadToken  string  `json:"uploadToken"`
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// DisplayOrder Omit to append the file after existing files.
+	DisplayOrder *int   `json:"displayOrder,omitempty"`
+	UploadToken  string `json:"uploadToken"`
 }
 
 // ConfirmProductImageUploadInput defines model for ConfirmProductImageUploadInput.

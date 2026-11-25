@@ -2294,7 +2294,7 @@ components:
       properties:
         uploadToken: { type: string }
         displayName: { type: string, maxLength: 500 }
-        displayOrder: { type: integer, minimum: 0, default: 0 }
+        displayOrder: { type: integer, minimum: 0, description: Omit to append the file after existing files. }
 
     UpdateProductFileMetadataInput:
       type: object

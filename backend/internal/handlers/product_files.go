@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	"math"
 
 	"github.com/google/uuid"
 	generated "github.com/zdenaforero/svg-piggies/backend/api/generated"
@@ -78,8 +79,14 @@ func (s *Server) ConfirmProductFileUpload(ctx context.Context, request generated
 	if request.Body == nil {
 		return generated.ConfirmProductFileUpload400JSONResponse{BadRequestJSONResponse: generated.BadRequestJSONResponse(fileError(generated.ErrorCodeInvalidRequest, "request body is required"))}, nil
 	}
+	// The repository caps this position to the current file count while holding the product lock.
+	// Omitting displayOrder therefore appends new files in confirmation order.
+	displayOrder := math.MaxInt
+	if request.Body.DisplayOrder != nil {
+		displayOrder = *request.Body.DisplayOrder
+	}
 	file, err := s.productFiles.ConfirmUpload(ctx, productfiles.ConfirmUploadInput{ProductID: request.ProductId.String(), UploadToken: request.Body.UploadToken,
-		DisplayName: optionalString(request.Body.DisplayName), DisplayOrder: optionalInt(request.Body.DisplayOrder)})
+		DisplayName: optionalString(request.Body.DisplayName), DisplayOrder: displayOrder})
 	if err != nil {
 		switch {
 		case errors.Is(err, productfiles.ErrInvalidUpload), errors.Is(err, productfiles.ErrInvalidInput):

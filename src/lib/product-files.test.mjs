@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import formatConfig from "../../config/product-file-formats.json" with { type: "json" };
 import {
-  ProductFileApiError, acceptedProductFileExtensions, deleteProductFile, getProductFiles,
+  ProductFileApiError, acceptedProductFileExtensions, deleteProductFile, getProductFiles, reorderProductFiles,
   supportedProductFileLabel, uploadProductFile, validateProductFile,
 } from "./product-files.ts";
 
@@ -20,6 +20,18 @@ const authorization = (token = "token") => ({
 const record = { id: "file-id", productId: "product-id", fileName: "pig.svg", displayName: "pig.svg",
   format: "svg", contentType: "image/svg+xml", fileSizeBytes: 11, availabilityStatus: "active",
   displayOrder: 0, createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z" };
+
+test("sends the complete saved file order to the reorder endpoint", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(null, { status: 204 });
+  };
+  await reorderProductFiles("product/id", ["second", "first"]);
+  assert.equal(calls[0].url, "/api/admin/products/product%2Fid/files/order");
+  assert.equal(calls[0].init.method, "PUT");
+  assert.deepEqual(JSON.parse(calls[0].init.body), { fileIds: ["second", "first"] });
+});
 
 test("shared JSON defines the five format identifiers, extensions, and MIME types", () => {
   assert.equal(typeof formatConfig._comment, "string");

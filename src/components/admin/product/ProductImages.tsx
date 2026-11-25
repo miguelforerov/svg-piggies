@@ -4,6 +4,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { Button } from "@/components/ui/button";
 import { AttachmentFile } from "@/components/ui/AttachmentFile";
+import { OrderChangeConfirmation } from "@/components/ui/OrderChangeConfirmation";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -340,19 +341,14 @@ export function ProductImages({ productId }: { productId: string }) {
       </SectionPanelContent>
 
       <SectionPanelContent>
-        {orderPending &&
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-sm text-muted-foreground">
-              Unsaved image order. Save or cancel before uploading or deleting images.
-            </p>
-            <Button type="button" variant="outline" disabled={orderSaving} onClick={() => setDraftOrder([...savedOrder])}>
-              Cancel
-            </Button>
-            <Button type="button" disabled={orderSaving} onClick={() => void saveOrder()}>
-              {orderSaving ? "Saving..." : "Save order"}
-            </Button>
-          </div>
-        }
+        <OrderChangeConfirmation
+          pending={orderPending}
+          saving={orderSaving}
+          itemLabel="image"
+          onDiscard={() => setDraftOrder([...savedOrder])}
+          onSave={() => void saveOrder()}
+          className="mt-3"
+        />
         {loading &&
           <p className="mt-3 text-sm text-muted-foreground">
             Loading images...

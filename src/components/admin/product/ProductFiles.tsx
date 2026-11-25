@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import { FileUp, RefreshCw, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { File as FileIcon, FileUp, GripVertical, RefreshCw, Trash2 } from "lucide-react";
+import { DragDropProvider } from "@dnd-kit/react";
+import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AttachmentFile } from "@/components/ui/AttachmentFile";
+import { OrderChangeConfirmation } from "@/components/ui/OrderChangeConfirmation";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  acceptedProductFileExtensions, deleteProductFile, getProductFiles, supportedProductFileLabel, uploadProductFile, validateProductFile,
+  acceptedProductFileExtensions, deleteProductFile, getProductFiles, reorderProductFiles, supportedProductFileLabel, uploadProductFile, validateProductFile,
+  ProductFileApiError,
   type AdminProductFile,
 } from "@/lib/product-files";
 import {
@@ -38,8 +42,27 @@ function queueKey(file: File): string {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}`;
 }
 
+function SortableFile({ file, index, disabled, children, className }: { file: AdminProductFile; index: number; disabled: boolean; children: ReactNode; className?: string }) {
+  const { ref, handleRef, isDragSource, isDropTarget } = useSortable({ id: file.id, index, disabled });
+  return <div ref={ref} className={`overflow-hidden rounded-lg border ${className} ${isDragSource ? "opacity-60 ring-2 ring-primary" : ""} ${isDropTarget ? "border-primary ring-2 ring-primary" : ""}`}>
+    <div className="flex justify-end border-b bg-muted/40 px-2 py-1">
+      <Button ref={handleRef} type="button" variant="ghost" size="icon-sm" disabled={disabled} className="touch-none cursor-grab active:cursor-grabbing" aria-label={`Drag to reorder ${file.displayName}`} title="Drag to reorder">
+        <GripVertical className="size-4" />
+      </Button>
+    </div>
+    <div className="flex items-start p-4 gap-1">
+      {children}
+    </div>
+  </div>;
+}
+
 export function ProductFiles({ productId }: { productId: string }) {
   const [files, setFiles] = useState<AdminProductFile[]>([]);
+  const [savedOrder, setSavedOrder] = useState<string[]>([]);
+  const [draftOrder, setDraftOrder] = useState<string[]>([]);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const orderSavingRef = useRef(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -52,12 +75,20 @@ export function ProductFiles({ productId }: { productId: string }) {
   const deleting = useRef(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const orderPending = draftOrder.length === savedOrder.length && draftOrder.some((id, index) => id !== savedOrder[index]);
+  const filesById = new Map(files.map((file) => [file.id, file]));
+  const displayedFiles = draftOrder.map((id) => filesById.get(id)).filter((file): file is AdminProductFile => file !== undefined);
 
   async function refresh() {
     setLoading(true);
     try {
       const result = await getProductFiles(productId);
-      setFiles(result.sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id)));
+      const sorted = result.sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id));
+      const ids = sorted.map((file) => file.id);
+      setFiles(sorted);
+      setSavedOrder(ids);
+      setDraftOrder(ids);
+      setOrderError(null);
       setLoadError(null);
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load files. Try again.");
@@ -67,6 +98,27 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   useEffect(() => { void refresh(); }, [productId]);
+
+  async function saveOrder() {
+    if (!orderPending || orderSavingRef.current || batchActive.current || deleting.current) return;
+    orderSavingRef.current = true;
+    setOrderSaving(true);
+    setOrderError(null);
+    setNotice(null);
+    try {
+      await reorderProductFiles(productId, draftOrder);
+      setFiles((current) => current.map((file) => ({ ...file, displayOrder: draftOrder.indexOf(file.id) })));
+      setSavedOrder([...draftOrder]);
+      setNotice("File order saved.");
+    } catch (error) {
+      setOrderError(error instanceof ProductFileApiError && error.status === 400
+        ? "The file list changed. Discard this order, refresh the files, and try again."
+        : error instanceof Error ? error.message : "Could not save file order. Try again.");
+    } finally {
+      orderSavingRef.current = false;
+      setOrderSaving(false);
+    }
+  }
 
   function changeItem(id: number, update: Partial<QueuedFile>) {
     setQueue((current) => current.map((item) => item.id === id ? { ...item, ...update } : item));
@@ -96,7 +148,9 @@ export function ProductFiles({ productId }: { productId: string }) {
     try {
       const confirmed = await uploadProductFile(productId, item.file, (stage) => changeItem(item.id, { stage }));
       changeItem(item.id, { stage: "completed" });
-      setFiles((current) => [confirmed, ...current.filter((file) => file.id !== confirmed.id)]);
+      setFiles((current) => [...current.filter((file) => file.id !== confirmed.id), confirmed]);
+      setSavedOrder((current) => current.includes(confirmed.id) ? current : [...current, confirmed.id]);
+      setDraftOrder((current) => current.includes(confirmed.id) ? current : [...current, confirmed.id]);
       setNotice(`“${confirmed.displayName}” was uploaded.`);
       return true;
     } catch (error) {
@@ -108,7 +162,7 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   async function uploadPending() {
-    if (batchActive.current || deleting.current || loading || loadError) return;
+    if (batchActive.current || deleting.current || orderPending || orderSavingRef.current || loading || loadError) return;
     batchActive.current = true;
     setIsBatchActive(true);
     setNotice(null);
@@ -125,7 +179,7 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   async function retry(item: QueuedFile) {
-    if (batchActive.current || deleting.current || loading || loadError || validateProductFile(item.file)) return;
+    if (batchActive.current || deleting.current || orderPending || orderSavingRef.current || loading || loadError || validateProductFile(item.file)) return;
     batchActive.current = true;
     setIsBatchActive(true);
     setNotice(null);
@@ -138,7 +192,7 @@ export function ProductFiles({ productId }: { productId: string }) {
   }
 
   async function confirmDelete() {
-    if (!fileToDelete || deleting.current || batchActive.current) return;
+    if (!fileToDelete || deleting.current || batchActive.current || orderPending || orderSavingRef.current) return;
     const target = fileToDelete;
     deleting.current = true;
     setDeletingId(target.id);
@@ -167,7 +221,7 @@ export function ProductFiles({ productId }: { productId: string }) {
               type="button"
               variant="outline"
               size="sm"
-              disabled={isBatchActive || deletingId !== null}
+              disabled={isBatchActive || deletingId !== null || orderPending || orderSaving}
               onClick={() => void refresh()}
               aria-label="Refresh product files"
             >
@@ -187,91 +241,87 @@ export function ProductFiles({ productId }: { productId: string }) {
           accept={acceptedProductFileExtensions}
           buttonLabel="Select files"
           description="Drag files here or select them from your computer."
-          disabled={isBatchActive || deletingId !== null}
+          disabled={isBatchActive || deletingId !== null || orderPending || orderSaving}
           icon={<FileUp className="size-8 text-muted-foreground" />}
           onFiles={addFiles}
           onUpload={() => void uploadPending()}
-          uploadDisabled={isBatchActive || deletingId !== null || loading || !!loadError || !queue.some((item) => item.stage === "pending")}
+          uploadDisabled={isBatchActive || deletingId !== null || orderPending || orderSaving || loading || !!loadError || !queue.some((item) => item.stage === "pending")}
           queue={queue}
           preview={(item) => item.preview}
           statusLabel={(item) => labels[item.stage]}
           sizeLabel={(item) => formatSize(item.file.size)}
           retry={{
             show: (item) => item.stage === "failed" && !validateProductFile(item.file),
-            disabled: () => isBatchActive || deletingId !== null || loading || !!loadError,
+            disabled: () => isBatchActive || deletingId !== null || orderPending || orderSaving || loading || !!loadError,
             onClick: (item) => void retry(item),
           }}
           remove={{
             show: (item) => !activeUploads.current.has(item.id),
-            disabled: () => isBatchActive,
+            disabled: () => isBatchActive || orderSaving,
             onClick: (item) => setQueue((current) => current.filter((queued) => queued.id !== item.id)),
           }}
         />
+        <OrderChangeConfirmation
+          pending={orderPending}
+          saving={orderSaving}
+          itemLabel="file"
+          onDiscard={() => { setDraftOrder([...savedOrder]); setOrderError(null); }}
+          onSave={() => void saveOrder()}
+        />
+        <div>
+          {notice && <p role="status" className="mt-3 rounded-lg border border-border p-3 text-sm">{notice}</p>}
+          {orderError && <p role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{orderError}</p>}
+          {loading && <p className="mt-3 text-sm text-muted-foreground">Loading files...</p>}
+          {loadError && <p role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{loadError}</p>}
+          {!loading && !loadError && files.length === 0 && <p className="mt-3 rounded-lg bg-muted p-6 text-center text-sm text-muted-foreground">No files yet. Upload the first file above.</p>}
+          {displayedFiles.length > 0 && <DragDropProvider onDragEnd={(event) => {
+            if (event.canceled || orderSavingRef.current || batchActive.current || deleting.current) return;
+            const source = event.operation.source;
+            if (!isSortable(source) || source.initialIndex === source.index) return;
+            setDraftOrder((current) => {
+              const next = [...current];
+              const [moved] = next.splice(source.initialIndex, 1);
+              next.splice(source.index, 0, moved);
+              return next;
+            });
+            setOrderError(null);
+            setNotice(null);
+          }}>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {displayedFiles.map((file, index) =>
+              <SortableFile
+                key={file.id}
+                file={file}
+                index={index}
+                disabled={loading || orderSaving || isBatchActive || deletingId !== null}
+              >
+                <FileIcon className="size-16 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="flex flex-col gap-4 flex-1 overflow-hidden">
+                  <div>
+                    <div className="truncate font-medium" title={file.displayName}>{file.displayName}</div>
+                    <div className="truncate text-sm text-muted-foreground" title={file.fileName}>{file.fileName} · {file.format.toUpperCase()} · {formatSize(file.fileSizeBytes)}</div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <p className="text-sm font-medium">Order {index + 1}</p>
+                    <div className="flex-auto">
+                      <Badge variant="secondary">{file.availabilityStatus}</Badge>
+                    </div>
+                    <Button type="button" variant="outline" size="sm" disabled={deletingId !== null || isBatchActive || orderPending || orderSaving}
+                      aria-label={`Delete ${file.displayName}`} onClick={() => { setDeleteError(null); setFileToDelete(file); }}>
+                      <Trash2 className="size-4" />Delete
+                    </Button>
+                  </div>
+                </div>
+              </SortableFile>)}
+            </div>
+          </DragDropProvider>}
+        </div>
       </SectionPanelContent>
-
-
-
-
-
-
     </SectionPanel>
 
-    <section className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm" aria-label="Product files">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-semibold">Files</h3>
-          <p className="text-sm text-muted-foreground">{supportedProductFileLabel} · maximum 50 MB per file</p>
-        </div>
-        <Button type="button" variant="outline" size="sm" disabled={isBatchActive || deletingId !== null} onClick={() => void refresh()} aria-label="Refresh product files">
-          <RefreshCw className="size-4" /> Refresh
-        </Button>
-      </div>
 
-      <AttachmentFile
-        accept={acceptedProductFileExtensions}
-        buttonLabel="Select files"
-        description="Drag files here or select them from your computer."
-        disabled={isBatchActive || deletingId !== null}
-        icon={<FileUp className="size-8 text-muted-foreground" />}
-        onFiles={addFiles}
-        onUpload={() => void uploadPending()}
-        uploadDisabled={isBatchActive || deletingId !== null || loading || !!loadError || !queue.some((item) => item.stage === "pending")}
-        className="text-center"
-        queue={queue}
-        statusLabel={(item) => labels[item.stage]}
-        sizeLabel={(item) => formatSize(item.file.size)}
-        retry={{
-          show: (item) => item.stage === "failed" && !validateProductFile(item.file),
-          disabled: () => isBatchActive || deletingId !== null || loading || !!loadError,
-          onClick: (item) => void retry(item),
-        }}
-        remove={{
-          show: (item) => !activeUploads.current.has(item.id),
-          disabled: () => isBatchActive,
-          onClick: (item) => setQueue((current) => current.filter((queued) => queued.id !== item.id)),
-        }}
-      />
 
-      <div className="mt-6">
-        <h4 className="font-medium">Product files</h4>
-        {notice && <p role="status" className="mt-3 rounded-lg border border-border p-3 text-sm text-foreground">{notice}</p>}
-        {loading && <p className="mt-3 text-sm text-muted-foreground">Loading files...</p>}
-        {loadError && <p role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{loadError}</p>}
-        {!loading && !loadError && files.length === 0 && <p className="mt-3 rounded-lg bg-muted p-6 text-center text-sm text-muted-foreground">No files yet. Upload the first file above.</p>}
-        {files.length > 0 && <div className="mt-3 space-y-3">
-          {files.map((file) => <div key={file.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3 sm:flex-nowrap">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium" title={file.displayName}>{file.displayName}</p>
-              <p className="truncate text-sm text-muted-foreground" title={file.fileName}>{file.fileName} · {file.format.toUpperCase()} · {formatSize(file.fileSizeBytes)} · Order {file.displayOrder + 1}</p>
-            </div>
-            <Badge variant="secondary">{file.availabilityStatus}</Badge>
-            <Button type="button" variant="outline" size="sm" disabled={deletingId !== null || isBatchActive}
-              aria-label={`Delete ${file.displayName}`} onClick={() => { setDeleteError(null); setFileToDelete(file); }}>
-              <Trash2 className="size-4" /> Delete
-            </Button>
-          </div>)}
-        </div>}
-      </div>
+
 
       <AlertDialog open={fileToDelete !== null} onOpenChange={(open) => { if (!open && !deleting.current) { setFileToDelete(null); setDeleteError(null); } }}>
         <AlertDialogContent className="bg-secondary">
@@ -288,7 +338,6 @@ export function ProductFiles({ productId }: { productId: string }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
     </>
   );
 }
