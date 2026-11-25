@@ -45,8 +45,6 @@ import {
   SectionPanelHeader,
   SectionPanelTitle,
 } from "@/components/ui/SectionPanel"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { ItemSectionPanel } from "@/components/ui/ItemSectionPanel"
 
 interface ProductShowProps {
@@ -497,7 +495,6 @@ export function ProductShow({
           </Button>
         </SectionPanelFooter> */}
       </SectionPanel>
-
 
       <ProductImages productId={productId} />
       <ProductFiles productId={productId} />

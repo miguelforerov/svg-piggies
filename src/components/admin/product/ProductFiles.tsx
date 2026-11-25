@@ -19,7 +19,6 @@ import {
   SectionPanel,
   SectionPanelContent,
   SectionPanelDescription,
-  SectionPanelFooter,
   SectionPanelHeader,
   SectionPanelTitle,
 } from "@/components/ui/SectionPanel"
@@ -333,25 +332,21 @@ export function ProductFiles({ productId }: { productId: string }) {
       </SectionPanelContent>
     </SectionPanel>
 
-
-
-
-
-      <AlertDialog open={fileToDelete !== null} onOpenChange={(open) => { if (!open && !deleting.current) { setFileToDelete(null); setDeleteError(null); } }}>
-        <AlertDialogContent className="bg-secondary">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete product file?</AlertDialogTitle>
-            <AlertDialogDescription>Delete <strong>“{fileToDelete?.displayName}”</strong> from this product? This action cannot be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deletingId !== null}>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" disabled={deletingId !== null} onClick={() => void confirmDelete()}>
-              {deletingId !== null ? "Deleting..." : "Delete file"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+    <AlertDialog open={fileToDelete !== null} onOpenChange={(open) => { if (!open && !deleting.current) { setFileToDelete(null); setDeleteError(null); } }}>
+      <AlertDialogContent className="bg-secondary">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete product file?</AlertDialogTitle>
+          <AlertDialogDescription>Delete <strong>“{fileToDelete?.displayName}”</strong> from this product? This action cannot be undone.</AlertDialogDescription>
+        </AlertDialogHeader>
+        {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={deletingId !== null}>Cancel</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" disabled={deletingId !== null} onClick={() => void confirmDelete()}>
+            {deletingId !== null ? "Deleting..." : "Delete file"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     </>
   );
 }
