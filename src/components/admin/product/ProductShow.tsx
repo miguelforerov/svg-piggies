@@ -271,7 +271,6 @@ export function ProductShow({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="w-full">
           <h2 className="text-2xl font-semibold tracking-tight">
@@ -361,7 +360,6 @@ export function ProductShow({
         </div>
       )}
 
-      {/* General */}
       <SectionPanel>
         <SectionPanelHeader>
           <SectionPanelTitle
@@ -431,9 +429,6 @@ export function ProductShow({
           >
             General
           </SectionPanelTitle>
-          {/* <SectionPanelDescription>
-            Enter your email below to login to your account
-          </SectionPanelDescription> */}
         </SectionPanelHeader>
         <SectionPanelContent>
           <ItemSectionPanel Title="Title" Value={product.title} />
@@ -442,39 +437,54 @@ export function ProductShow({
           leftColumn={
             <>
               <ItemSectionPanel Title="Price" Value={`$${product.price}`} />
-              <div>
-                <p className="text-sm text-muted-foreground">Product Types</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {productTypes.length > 0
-                    ? productTypes.map((productType) => (
-                        <Badge variant="secondary" key={productType.id}>
-                          {productType.name}
-                        </Badge>
-                      ))
-                    : "No product types assigned."}
-                </div>
-              </div>
+              <ItemSectionPanel Title="Product Types" Value={productTypes.length > 0 ?
+                productTypes.map((productType) => (
+                    <Badge variant="secondary" key={productType.id}>
+                      {productType.name}
+                    </Badge>
+                  ))
+                : "No product types assigned."}
+              />
             </>
           }
           rightColumn={
             <>
-              <div>
-                <p className="text-sm text-muted-foreground">Slug</p>
-                <p className="mt-1">{product.slug}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Collections</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {collections.length > 0
-                    ? collections.map((collection) => (
-                        <Badge variant="secondary" key={collection.id}>
-                          {collection.name}
-                        </Badge>
-                      ))
-                    : "No collections assigned."}
-                </div>
-              </div>
+              <ItemSectionPanel Title="Slug" Value={product.slug} />
+              <ItemSectionPanel Title="Collections" Value={
+                collections.length > 0 ?
+                  collections.map((collection) => (
+                    <Badge variant="secondary" key={collection.id}>
+                      {collection.name}
+                    </Badge>
+                  ))
+                : "No collections assigned."}
+              />
             </>
+          }
+        >
+          <ItemSectionPanel Title="Description" Value={product.description ? (product.description) : "No description has been added yet."  } />
+        </SectionPanelContent>
+      </SectionPanel>
+
+      <ProductImages productId={productId} />
+      <ProductFiles productId={productId} />
+      <ProductRelationships productId={productId} />
+
+      <SectionPanel>
+        <SectionPanelHeader>
+          <SectionPanelTitle>
+            Information
+          </SectionPanelTitle>
+        </SectionPanelHeader>
+        <SectionPanelContent
+          leftColumn={
+            <>
+              <ItemSectionPanel Title="ID" Value={product.id} />
+              <ItemSectionPanel Title="Created" Value={new Date(product.createdAt).toLocaleString()} />
+            </>
+          }
+          rightColumn={
+            <ItemSectionPanel Title="Updated" Value={new Date(product.updatedAt).toLocaleString()} />
           }
         >
           <div className="mt-6">
@@ -486,57 +496,7 @@ export function ProductShow({
             </p>
           </div>
         </SectionPanelContent>
-        {/* <SectionPanelFooter className="flex-col gap-2">
-          <Button type="submit" className="w-full">
-            Login
-          </Button>
-          <Button variant="outline" className="w-full">
-            Login with Google
-          </Button>
-        </SectionPanelFooter> */}
       </SectionPanel>
-
-      <ProductImages productId={productId} />
-      <ProductFiles productId={productId} />
-      <ProductRelationships productId={productId} />
-
-      {/* Information */}
-      <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
-        <h3 className="text-lg font-semibold">
-          Information
-        </h3>
-
-        <div className="mt-6 space-y-6">
-          <div>
-            <p className="text-sm text-muted-foreground">
-              ID
-            </p>
-            <p className="mt-1 break-all font-mono text-sm">
-              {product.id}
-            </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div>
-              <p className="text-sm text-muted-foreground">
-                Created
-              </p>
-              <p className="mt-1 text-sm">
-                {new Date(product.createdAt).toLocaleString()}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-muted-foreground">
-                Updated
-              </p>
-              <p className="mt-1 text-sm">
-                {new Date(product.updatedAt).toLocaleString()}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
