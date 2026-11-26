@@ -94,11 +94,11 @@ const CartModal: React.FC = () => {
             <div className="my-auto flex flex-col items-center justify-center space-y-6">
               <CartIcon filled className="size-32 text-primary" />
 
-              <p>Oops. Your Bag Is Empty.</p>
+              <p className="text-lg">Your Bag Is Empty.</p>
               <span className="flex gap-2">
-                <p>Don't Miss Out:</p>
+                <p className="text-sm">Don't Miss Out:</p>
                 <DrawerClose
-                  render={<a href="/products" className="text-primary" />}
+                  render={<a href="/products" className="text-primary text-sm font-medium px-3" />}
                 >
                   Add Product
                 </DrawerClose>

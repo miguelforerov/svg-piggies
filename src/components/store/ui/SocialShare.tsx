@@ -4,7 +4,7 @@ import { FiCheck, FiCopy } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 
 const shareActionClassName =
-  "flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-300 text-primary hover:bg-primary hover:text-white";
+  "flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-300 text-primary hover:bg-primary hover:text-white";
 
 interface SocialShareProps {
   title: string;
@@ -70,27 +70,27 @@ const SocialShare = ({ title, url, imageUrl }: SocialShareProps) => {
 
   return (
     <div className="flex items-center gap-4">
-      <div className="text-sm font-medium text-primary">Share</div>
+      <div className="text-sm font-medium">Share</div>
 
       <Link
         href={pinterestUrl}
         ariaLabel={`Share ${title} on Pinterest`}
       >
-        <FaPinterestP size={16} />
+        <FaPinterestP size={24} />
       </Link>
 
       <Link
         href={facebookUrl}
         ariaLabel={`Share ${title} on Facebook`}
       >
-        <FaFacebookF size={16} />
+        <FaFacebookF size={24} />
       </Link>
 
       <Link
         href={whatsappUrl}
         ariaLabel={`Share ${title} on WhatsApp`}
       >
-        <FaWhatsapp size={16} />
+        <FaWhatsapp size={24} />
       </Link>
 
       <Button
@@ -99,7 +99,7 @@ const SocialShare = ({ title, url, imageUrl }: SocialShareProps) => {
         aria-label="Copy product link"
         className={shareActionClassName}
       >
-        {copied ? <FiCheck size={16} /> : <FiCopy size={16} />}
+        {copied ? <FiCheck className="size-6" /> : <FiCopy className="size-6" />}
       </Button>
 
       <span className="sr-only" aria-live="polite">

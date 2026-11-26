@@ -57,7 +57,7 @@ const CollectionFilter = ({ collections, initialQuery = "", onNavigate }: Collec
   };
 
   return (
-    <Card className="bg-muted">
+    <Card className="bg-muted ring-0">
       {collections.length > 0 && (
         <CardContent>
           <nav aria-label="Collections" className="flex flex-col gap-4">

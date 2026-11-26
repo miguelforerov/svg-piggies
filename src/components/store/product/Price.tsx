@@ -33,7 +33,7 @@ const Price: React.FC<PriceProps> = ({
 
   return (
     <div className={`flex items-center ${priceGaps[size]} ${priceOrder === "original-first" ? "flex-row-reverse" : ""}`}>
-      <div className={`flex items-center text-price ${priceGaps[size]}`}>
+      <div className={`flex items-center text-price gap-1`}>
         <span className={`${priceSizes[size]} ${className}`}>{currency.label}</span>
         <span className={`${priceSizes[size]} ${className}`}>{formattedAmount}</span>
       </div>

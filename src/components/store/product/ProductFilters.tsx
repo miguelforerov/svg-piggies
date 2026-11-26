@@ -107,7 +107,7 @@ const ProductFilters = ({
   };
 
   return (
-    <Card className="bg-muted">
+    <Card className="bg-muted ring-0">
       <CardContent className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between mb-2">
