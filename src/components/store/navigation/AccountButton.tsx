@@ -39,7 +39,7 @@ export default function AccountButton({
       return
     }
 
-    setMessage("Code verification is not available yet.")
+    window.location.assign("/account")
   }
 
   function handleChangeEmail() {

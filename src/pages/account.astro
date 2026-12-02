@@ -1,0 +1,32 @@
+---
+import Base from "@/components/store/layout/Base.astro";
+import AccountAvatar from "@/components/store/account/AccountAvatar";
+import AccountTabs from "@/components/store/account/AccountTabs";
+
+import MaxWidthContainer from "@/components/store/layout/MaxWidthContainer.astro";
+
+const user = {
+  firstName: "First Name",
+  lastName: "Last Name",
+  email: "exampleemail@example.com",
+};
+
+const fullName = user.firstName.trim()
+  ? [user.firstName.trim(), user.lastName.trim()].filter(Boolean).join(" ")
+  : "";
+const displayName = fullName || user.email;
+const initials = fullName
+  ? fullName.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()
+  : user.email[0].toUpperCase();
+
+---
+
+<Base title="Account | SVG Piggies">
+  <MaxWidthContainer gap="gap-12" className="!max-w-[50rem]">
+    <div class="text-heading-2 w-full">Account</div>
+    <div class="flex items-center">
+      <AccountAvatar client:load label={displayName} initials={initials} size={96} />
+    </div>
+    <AccountTabs client:load user={user} />
+  </MaxWidthContainer>
+</Base>

@@ -35,10 +35,12 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-muted-destructive: var(--muted-destructive);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
+    --color-muted-gray: var(--muted-gray);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
@@ -134,10 +136,12 @@
     --secondary: var(--theme-svg-piggies-primary-50);
     --secondary-foreground: var(--theme-svg-piggies-primary-900);
     --muted: var(--theme-svg-piggies-primary-25);
+    --muted-gray: #F5F5F5;
     --muted-foreground: oklch(0.556 0 0);
     --accent: var(--theme-svg-piggies-primary-200);
     --accent-foreground: var(--theme-svg-piggies-primary-600);
     --destructive: oklch(0.577 0.245 27.325);
+    --muted-destructive: #FFE2E2;
     --price: var(--color-green-600);
     --border: var(--theme-svg-piggies-primary-400);
     --input: var(--theme-svg-piggies-primary-400);

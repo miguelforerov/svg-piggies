@@ -2,7 +2,7 @@ import React from "react";
 import type { Product } from "@/types/product";
 import { AddToCart } from "@/components/store/cart/AddToCart";
 import PhotoCard from "@/components/store/ui/PhotoCard"
-import Price from "@/components/store/product/Price"
+import Price from "@/components/store/ui/Price"
 
 const RelatedProductCard = ({
   product,
