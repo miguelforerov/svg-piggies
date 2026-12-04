@@ -8,6 +8,14 @@ import FileType from "@/components/store/ui/FileType.astro";
 import DownloadIcon from "@/components/store/icons/Download";
 import { Separator } from "@/components/ui/separator";
 import { createElement, type ComponentType } from "react";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 
 interface OrderDetailRowProps {
   bold?: boolean;
@@ -39,6 +47,23 @@ const { code: currencyCode, symbol: currencySymbol } = store.currency;
   <MaxWidthContainer className="!max-w-[50rem]" gap="gap-8">
     {order ? (
       <>
+        <div class="w-full">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/account">Account</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Order: {order.reference}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
         <div class="flex flex-col w-full gap-2">
           <div class="flex w-full items-center justify-between">
             <div class="text-heading-2">Order: {order.reference}</div>
