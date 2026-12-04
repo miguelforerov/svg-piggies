@@ -6,6 +6,7 @@ import WhishList from "./WhishList";
 import { temporaryOrders } from "./temporaryOrders";
 
 interface AccountTabsProps {
+  activeTab: AccountTab;
   user: {
     firstName: string;
     lastName: string;
@@ -13,11 +14,13 @@ interface AccountTabsProps {
   };
 }
 
-const accountTabs = {
+export const accountTabs = {
   personalInformation: "personal-information",
   myOrders: "my-orders",
   wishList: "wish-list",
 } as const;
+
+export type AccountTab = (typeof accountTabs)[keyof typeof accountTabs];
 
 const temporaryWhishList = Array.from({ length: 10 }, (_, index) => ({
   id: String(index + 1),
@@ -26,21 +29,21 @@ const temporaryWhishList = Array.from({ length: 10 }, (_, index) => ({
   image: "/images/product-placeholder.jpg",
 }));
 
-export default function AccountTabs({ user }: AccountTabsProps) {
+export default function AccountTabs({ activeTab, user }: AccountTabsProps) {
 
   return (
-    <Tabs defaultValue={accountTabs.personalInformation} className="w-full gap-4">
+    <Tabs value={activeTab} className="w-full gap-4">
       <TabsList className="flex-wrap w-full justify-start overflow-x-auto">
-        <TabsTrigger value={accountTabs.personalInformation}>Personal Information</TabsTrigger>
-        <TabsTrigger value={accountTabs.myOrders}>My Orders</TabsTrigger>
-        <TabsTrigger value={accountTabs.wishList}>
+        <TabsTrigger value={accountTabs.personalInformation} render={<a href="/account/personal-information" />}>Personal Information</TabsTrigger>
+        <TabsTrigger value={accountTabs.myOrders} render={<a href="/account/my-orders" />}>My Orders</TabsTrigger>
+        <TabsTrigger value={accountTabs.wishList} render={<a href="/account/wish-list" />}>
           <HeartIcon className="size-4" />
           Whish List
         </TabsTrigger>
       </TabsList>
-      <PersonalInformation tabValue={accountTabs.personalInformation} user={user} />
-      <MyOrders tabValue={accountTabs.myOrders} orders={temporaryOrders} />
-      <WhishList tabValue={accountTabs.wishList} items={temporaryWhishList} />
+      {activeTab === accountTabs.personalInformation && <PersonalInformation tabValue={activeTab} user={user} />}
+      {activeTab === accountTabs.myOrders && <MyOrders tabValue={activeTab} orders={temporaryOrders} />}
+      {activeTab === accountTabs.wishList && <WhishList tabValue={activeTab} items={temporaryWhishList} />}
     </Tabs>
   );
 }

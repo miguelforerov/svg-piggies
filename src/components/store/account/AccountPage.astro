@@ -1,10 +1,14 @@
 ---
 import Base from "@/components/store/layout/Base.astro";
 import AccountAvatar from "@/components/store/account/AccountAvatar";
-import AccountTabs from "@/components/store/account/AccountTabs";
-
+import AccountTabs, { type AccountTab } from "@/components/store/account/AccountTabs";
 import MaxWidthContainer from "@/components/store/layout/MaxWidthContainer.astro";
 
+interface Props {
+  activeTab: AccountTab;
+}
+
+const { activeTab } = Astro.props;
 const user = {
   firstName: "First Name",
   lastName: "Last Name",
@@ -18,7 +22,6 @@ const displayName = fullName || user.email;
 const initials = fullName
   ? fullName.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()
   : user.email[0].toUpperCase();
-
 ---
 
 <Base title="Account | SVG Piggies">
@@ -27,6 +30,6 @@ const initials = fullName
     <div class="flex items-center">
       <AccountAvatar client:load label={displayName} initials={initials} size={96} />
     </div>
-    <AccountTabs client:load user={user} />
+    <AccountTabs client:load activeTab={activeTab} user={user} />
   </MaxWidthContainer>
 </Base>

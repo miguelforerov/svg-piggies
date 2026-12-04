@@ -65,7 +65,7 @@ export default function WhishList({ tabValue, items }: WhishListProps) {
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          basePath="/account"
+          basePath="/account/wish-list"
           query=""
           onPageClick={(event) => {
             event.preventDefault();

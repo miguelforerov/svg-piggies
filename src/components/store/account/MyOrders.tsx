@@ -63,7 +63,7 @@ export default function MyOrders({ tabValue, orders }: MyOrdersProps) {
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          basePath="/account"
+          basePath="/account/my-orders"
           query=""
           onPageClick={(event) => {
             event.preventDefault();
