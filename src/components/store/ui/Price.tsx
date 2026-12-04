@@ -5,6 +5,7 @@ import type { PriceSize, PriceOrder } from "@/types/design";
 import { priceSizes, priceGaps } from "@/types/design";
 
 interface PriceProps {
+  blackText?: boolean;
   price: string;
   originalPrice?: string;
   size?: PriceSize
@@ -13,6 +14,7 @@ interface PriceProps {
 }
 
 const Price: React.FC<PriceProps> = ({
+  blackText,
   price,
   originalPrice,
   size = "base",
@@ -34,7 +36,7 @@ const Price: React.FC<PriceProps> = ({
 
   return (
     <div className={`flex items-center ${priceGaps[size]} ${priceOrder === "original-first" ? "flex-row-reverse" : ""}`}>
-      <div className={`flex items-center text-price gap-1`}>
+      <div className={`flex items-center ${blackText ? "text-foreground" : "text-price"} gap-1`}>
         <span className={`${priceSizes[size]} ${className}`}>{currency.label}</span>
         <span className={`${priceSizes[size]} ${className}`}>{formattedAmount}</span>
       </div>

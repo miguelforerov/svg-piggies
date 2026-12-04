@@ -6,8 +6,13 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
   InputOTP,
@@ -29,6 +34,7 @@ export default function AccountButton({
   const [email, setEmail] = useState("")
   const [otp, setOtp] = useState("")
   const [message, setMessage] = useState("")
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
 
   function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,15 +58,31 @@ export default function AccountButton({
     setMessage("Code resend is not available yet.")
   }
 
-  if (!isAuthenticated) {
-    return (
-      <Dialog>
-        <DialogTrigger
-          aria-label="Sign in"
-          className="flex size-8 cursor-pointer text-primary hover:text-primary/70 duration-300"
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="Account menu"
+          className="flex size-8 cursor-pointer items-center justify-center text-primary hover:text-primary/70 duration-300"
         >
-          <Profile />
-        </DialogTrigger>
+          {isAuthenticated ? (
+            <Avatar className="size-8">
+              <AvatarFallback>MF</AvatarFallback>
+            </Avatar>
+          ) : (
+            <Profile />
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={() => setIsLoginOpen(true)}>
+            Sign-in
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<a href="/account" />}>
+            Account
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
         <DialogContent showDialogFooter={false} className="flex flex-col w-[25rem] py-[3rem] items-center justify-center">
           <div className="flex flex-col w-[18rem] gap-6">
             <div className="flex flex-col gap-2">
@@ -157,14 +179,6 @@ export default function AccountButton({
           </div>
         </DialogContent>
       </Dialog>
-    )
-  }
-
-  return (
-    <div className="flex items-center">
-      <Avatar className="size-8">
-        <AvatarFallback>MF</AvatarFallback>
-      </Avatar>
-    </div>
+    </>
   )
 }

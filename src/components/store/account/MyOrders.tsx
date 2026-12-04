@@ -52,7 +52,7 @@ export default function MyOrders({ tabValue, orders }: MyOrdersProps) {
                 </a>
                 <div className="flex justify-end gap-4 items-center">
                   <div className="font-medium text-muted-foreground">Total:</div>
-                  <Price price={order.price} />
+                  <Price blackText price={order.price} />
                 </div>
               </div>
             </div>
