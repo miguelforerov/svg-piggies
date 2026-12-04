@@ -14,18 +14,15 @@ const FeaturedProducts = ({ products }: FeaturedProductsProps) => {
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => {
-        const image = product.images.find((item) => item.isPrimary) ?? product.images[0];
-
         return (
           <article className="group relative text-center" key={product.id}>
             <div className="overflow-hidden rounded-md">
-              <PhotoCard image={image} title={product.title} slug={product.slug} />
+              <PhotoCard images={product.images} title={product.title} slug={product.slug} href={`/products/${product.slug}`} />
             </div>
 
             <div className="py-4 text-center">
               <h3 className="text-base font-medium md:text-xl">
                 <a
-                  className="after:absolute after:inset-0"
                   href={`/products/${product.slug}`}
                 >
                   {product.title}
