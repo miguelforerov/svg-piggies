@@ -95,7 +95,7 @@
 
     --text-heading-2: 26px;
     --text-heading-2--line-height: 32px;
-    --text-heading-2--letter-spacing: -1px;
+    --text-heading-2--letter-spacing: 0.5px;
     --text-heading-2--font-weight: 700;
 
     --text-heading-3: 22px;
@@ -105,7 +105,7 @@
 
     --text-heading-4: 18px;
     --text-heading-4--line-height: 21.6px;
-    --text-heading-4--letter-spacing: 0px;
+    --text-heading-4--letter-spacing: 0.5px;
     --text-heading-4--font-weight: 700;
 
     --text-heading-5: 16px;

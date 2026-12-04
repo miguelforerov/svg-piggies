@@ -8,6 +8,7 @@ export const store = {
   currency: {
     code: "USD",
     label: "US",
+    symbol: "$",
   },
 };
 
@@ -40,11 +41,6 @@ export const topProductTypesMenuSettings: TopProductTypesMenuSettings = {
   productTypesCount: 6,
   showAllProducts: true,
 };
-
-export const currency = {
-  code: "USD",
-  label: "US",
-}
 
 export const fileFormats = {
   svg: "SVG",

@@ -19,6 +19,7 @@ import Price from "@/components/store/ui/Price"
 import RelatedProductsSlider from "@/components/store/product/RelatedProductsSlider"
 import { Separator } from "@/components/ui/separator"
 import type { Product } from "@/types/product";
+import { fileFormats, type FileFormatsType } from "@/types/store";
 
 export const prerender = false;
 
@@ -159,7 +160,7 @@ if (product) {
                   type="Supplies"
                 />
               </div>
-              <FileType svg png dxf pdf />
+              <FileType formats={Object.keys(fileFormats) as FileFormatsType[]} />
               <Separator />
               <SocialShare
                 client:load

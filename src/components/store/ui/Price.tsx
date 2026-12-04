@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "cn"
-import { currency } from "@/types/store";
+import { store } from "@/types/store";
 import type { PriceSize, PriceOrder } from "@/types/design";
 import { priceSizes, priceGaps } from "@/types/design";
 
@@ -19,6 +19,7 @@ const Price: React.FC<PriceProps> = ({
   priceOrder,
   className,
 }) => {
+  const { currency } = store;
   const formatPrice = (value: string) =>
     new Intl.NumberFormat(undefined, {
       style: "currency",

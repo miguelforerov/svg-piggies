@@ -2,13 +2,15 @@
 import { fileFormats, type FileFormatsType } from "@/types/store";
 import { Badge } from "@/components/ui/badge"
 
-type Props = Partial<Record<FileFormatsType, boolean>>;
+type Props = {
+  formats: readonly FileFormatsType[];
+  direction?: "row" | "column";
+};
 
-const selectedFormats = (Object.keys(fileFormats) as FileFormatsType[])
-  .filter((format) => Astro.props[format])
-  .map((format) => fileFormats[format]);
+const { formats, direction = "column" } = Astro.props;
+const selectedFormats = formats.map((format) => fileFormats[format]);
 ---
-<div class="flex flex-col gap-2">
+<div class:list={["flex gap-2", direction === "row" ? "flex-row items-center" : "flex-col"]}>
   <span class="text-sm font-medium">File Type</span>
   <div class="flex flex-wrap gap-2">
     {selectedFormats.map((format) => <Badge variant="secondary" className="text-accent-foreground">{format}</Badge>)}

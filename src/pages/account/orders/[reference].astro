@@ -1,0 +1,79 @@
+---
+import Base from "@/components/store/layout/Base.astro";
+import MaxWidthContainer from "@/components/store/layout/MaxWidthContainer.astro";
+import { temporaryOrders } from "@/components/store/account/temporaryOrders";
+import { ORDER_STATUS_LABELS, ORDER_STATUS_TEXT_COLORS } from "@/types/order";
+import { fileFormats, store, type FileFormatsType } from "@/types/store";
+import FileType from "@/components/store/ui/FileType.astro";
+import DownloadIcon from "@/components/store/icons/Download";
+import { Separator } from "@/components/ui/separator";
+import { createElement, type ComponentType } from "react";
+
+interface OrderDetailRowProps {
+  bold?: boolean;
+  label: string;
+  value: string | number;
+  icon?: ComponentType<{ className?: string }>;
+}
+
+function OrderDetailRow({ bold, label, value, icon: Icon }: OrderDetailRowProps) {
+  return createElement(
+    "div",
+    { className: `flex items-center justify-between border-b border-muted-gray px-2 py-1 ${bold ? "font-bold" : ""}` },
+    createElement("div", null, label),
+    createElement(
+      "div",
+      { className: `flex items-center justify-end gap-2 text-right  ${bold ? "font-bold" : ""}` },
+      createElement("span", null, value),
+      Icon && createElement("span", { "aria-hidden": true }, createElement(Icon, { className: "size-5" })),
+    ),
+  );
+}
+
+const { reference } = Astro.params;
+const order = temporaryOrders.find((item) => item.reference === reference);
+const { code: currencyCode, symbol: currencySymbol } = store.currency;
+---
+
+<Base title="Order Details | SVG Piggies">
+  <MaxWidthContainer className="!max-w-[50rem]" gap="gap-8">
+    {order ? (
+      <>
+        <div class="flex flex-col w-full gap-2">
+          <div class="flex w-full items-center justify-between">
+            <div class="text-heading-2">Order: {order.reference}</div>
+            <div class:list={["text-heading-4 text-muted-foreground", ORDER_STATUS_TEXT_COLORS[order.status]]}>{ORDER_STATUS_LABELS[order.status]}</div>
+          </div>
+          <div>{order.date}</div>
+        </div>
+        <div class="flex flex-col w-full gap-2">
+          <div class="flex gap-4">
+            <img src={order.image} alt={order.title} class="size-[240px] rounded-lg object-cover" />
+            <div class="flex flex-col gap-4">
+              <div class="text-2xl font-medium">{order.title}</div>
+              <FileType formats={Object.keys(fileFormats) as FileFormatsType[]} direction="row" />
+            </div>
+          </div>
+          <OrderDetailRow label="File" value={`${order.fileName}\u00a0\u00a0-\u00a0\u00a0${order.fileSize}`} />
+          <OrderDetailRow label="Downloaded" value={`${order.date}`} icon={DownloadIcon} />
+        </div>
+        <Separator />
+        <div class="flex flex-col w-full gap-2">
+          <div class="flex w-full items-center justify-between">
+            <div class="text-heading-2">Receipt: {order.receiptNumber}</div>
+          </div>
+          <div>{order.date}</div>
+        </div>
+        <div class="flex flex-col w-full gap-2">
+          <OrderDetailRow label="Payment Method" value={`${order.paymentMethod}`} />
+          <OrderDetailRow label="Price Item" value={`${currencyCode}\u00a0\u00a0${currencySymbol}${order.price}`} />
+          <OrderDetailRow label="Discount" value={`${currencyCode}\u00a0\u00a0-${currencySymbol}${order.discount}`} />
+          <OrderDetailRow label="Sales tax" value={`${currencyCode}\u00a0\u00a0${currencySymbol}${order.tax}`} />
+          <OrderDetailRow bold label="Total" value={`${currencyCode}\u00a0\u00a0${currencySymbol}${order.total}`} />
+        </div>
+      </>
+    ) : (
+      <p class="w-full">Order not found.</p>
+    )}
+  </MaxWidthContainer>
+</Base>

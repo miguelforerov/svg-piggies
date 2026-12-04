@@ -1,5 +1,17 @@
 export type OrderStatus = "pending" | "fulfilled" | "cancelled";
 
+export const ORDER_STATUS_LABELS = {
+  pending: "Pending",
+  fulfilled: "Fulfilled",
+  cancelled: "Cancelled",
+} satisfies Record<OrderStatus, string>;
+
+export const ORDER_STATUS_TEXT_COLORS = {
+  pending: "text-amber-400 dark:text-amber-400",
+  fulfilled: "text-foreground dark:text-green-400",
+  cancelled: "text-foreground dark:text-red-400",
+} satisfies Record<OrderStatus, string>;
+
 export type PaymentStatus =
   | "unpaid"
   | "processing"
