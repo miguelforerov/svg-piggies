@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost:
           "text-accent-foreground hover:bg-secondary aria-expanded:bg-muted aria-expanded dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-white hover:bg-destructive/80 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-accent-foreground hover:text-accent-foreground/70 !p-0 !h-auto !leading-none",
       },
       size: {

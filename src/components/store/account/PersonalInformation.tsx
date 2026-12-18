@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TabsContent } from "@/components/ui/tabs";
+import { useState } from "react";
 
 interface PersonalInformationProps {
   tabValue: string;
@@ -50,6 +51,8 @@ function EditableField({
   primaryButtonLabel,
 }: EditableFieldProps) {
   const editLabel = `Edit ${label.toLowerCase()}`;
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(defaultValue ?? "");
 
   return (
     <div className="flex items-center py-3 px-3 md:px-4 gap-4 bg-muted rounded-lg">
@@ -57,7 +60,13 @@ function EditableField({
         <div className="font-bold">{label}</div>
         <div className="flex-auto md:text-right text-muted-foreground">{value}</div>
       </div>
-      <Dialog>
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          setDraft(defaultValue ?? "");
+        }}
+      >
         <DialogTrigger render={
           <Button type="button" size="icon-lg" variant="ghost" aria-label={editLabel} />
         }>
@@ -66,6 +75,10 @@ function EditableField({
         <DialogContent
           primaryButtonLabel={primaryButtonLabel}
           cancelButtonClassName="text-muted-foreground"
+          onSave={() => {
+            setOpen(false);
+            setDraft(defaultValue ?? "");
+          }}
         >
           <DialogHeader>
             <DialogTitle>{editLabel}</DialogTitle>
@@ -77,7 +90,8 @@ function EditableField({
             name={inputName}
             type={inputType}
             autoComplete={autoComplete}
-            defaultValue={defaultValue}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
             placeholder={placeholder}
           />
         </DialogContent>
@@ -90,20 +104,21 @@ export default function PersonalInformation({
   tabValue,
   user,
 }: PersonalInformationProps) {
-  const fullName = [user.firstName.trim(), user.lastName.trim()].filter(Boolean).join(" ");
+  const initialName = [user.firstName.trim(), user.lastName.trim()].filter(Boolean).join(" ");
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <>
       <TabsContent value={tabValue} className="flex flex-col gap-4">
         <EditableField
           label="Name"
-          value={user.firstName.trim() ? fullName : ""}
+          value={initialName}
           inputId="account-name"
           inputName="name"
           inputType="text"
           autoComplete="name"
           inputLabel="Name"
-          defaultValue={fullName}
+          defaultValue={initialName}
         />
         <EditableField
           label="Email"
@@ -123,7 +138,7 @@ export default function PersonalInformation({
           <div className="flex flex-auto flex-col gap-1 md:flex-row md:gap-6">
             <div className="font-bold text-destructive">Delete Account</div>
           </div>
-          <Dialog>
+          <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
             <DialogTrigger render={
               <Button
                 type="button"
@@ -135,9 +150,10 @@ export default function PersonalInformation({
               <TrashIcon className="size-7 text-destructive" />
             </DialogTrigger>
             <DialogContent
+              onSave={() => setDeleteOpen(false)}
               closeButtonClassName="hover:bg-muted-destructive"
               primaryButtonLabel="Delete account"
-              primaryButtonClassName="bg-destructive text-white"
+              primaryButtonVariant="destructive"
               cancelButtonClassName="hover:bg-muted-destructive text-muted-foreground"
             >
               <DialogHeader className="text-destructive">

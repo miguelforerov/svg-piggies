@@ -44,6 +44,7 @@ function DialogContent({
   closeButtonClassName,
   showDialogFooter = true,
   primaryButtonLabel = "Save",
+  primaryButtonVariant,
   cancelButtonClassName,
   primaryButtonClassName,
   onCancel,
@@ -54,6 +55,7 @@ function DialogContent({
   closeButtonClassName?: string
   showDialogFooter?: boolean
   primaryButtonLabel?: string
+  primaryButtonVariant?: React.ComponentProps<typeof Button>["variant"]
   cancelButtonClassName?: string
   primaryButtonClassName?: string
   onCancel?: () => void
@@ -90,6 +92,7 @@ function DialogContent({
         {showDialogFooter && (
           <DialogFooter
             primaryButtonLabel={primaryButtonLabel}
+            primaryButtonVariant={primaryButtonVariant}
             cancelButtonClassName={cancelButtonClassName}
             primaryButtonClassName={primaryButtonClassName}
             onCancel={onCancel}
@@ -115,6 +118,7 @@ function DialogFooter({
   className,
   children,
   primaryButtonLabel = "Save",
+  primaryButtonVariant = "default",
   cancelButtonClassName,
   primaryButtonClassName,
   onCancel,
@@ -122,6 +126,7 @@ function DialogFooter({
   ...props
 }: React.ComponentProps<"div"> & {
   primaryButtonLabel?: string
+  primaryButtonVariant?: React.ComponentProps<typeof Button>["variant"]
   cancelButtonClassName?: string
   primaryButtonClassName?: string
   onCancel?: () => void
@@ -144,7 +149,7 @@ function DialogFooter({
       </DialogPrimitive.Close>
 
       <div className="flex items-center justify-end gap-3">
-        <Button type="button" className={primaryButtonClassName} onClick={onSave} disabled={!onSave}>
+        <Button type="button" variant={primaryButtonVariant} className={primaryButtonClassName} onClick={onSave} disabled={!onSave}>
           {primaryButtonLabel}
         </Button>
       </div>
