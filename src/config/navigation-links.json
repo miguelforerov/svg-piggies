@@ -1,0 +1,64 @@
+[
+  {
+    "name": "Home",
+    "url": "/",
+    "placement": "sidebar"
+  },
+  {
+    "name": "Products",
+    "sidebarName": "All products",
+    "url": "/products",
+    "placement": "both",
+    "footerGroup": "products"
+  },
+  {
+    "type": "separator",
+    "placement": "sidebar"
+  },
+  {
+    "name": "About",
+    "url": "/about",
+    "placement": "both",
+    "footerGroup": "info"
+  },
+  {
+    "name": "Contact",
+    "url": "/contact",
+    "placement": "both",
+    "footerGroup": "info"
+  },
+  {
+    "type": "separator",
+    "placement": "sidebar"
+  },
+  {
+    "name": "Privacy & Policy",
+    "url": "/privacy-policy",
+    "placement": "both",
+    "footerGroup": "terms"
+  },
+  {
+    "name": "Terms of Service",
+    "url": "/terms-of-service",
+    "placement": "both",
+    "footerGroup": "terms"
+  },
+  {
+    "name": "Refund Policy",
+    "url": "/refund-policy",
+    "placement": "both",
+    "footerGroup": "terms"
+  },
+  {
+    "name": "Temporal",
+    "url": "",
+    "placement": "sidebar",
+    "hasChildren": true,
+    "children": [
+      {
+        "name": "404 Page",
+        "url": "/404"
+      }
+    ]
+  }
+]

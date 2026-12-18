@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react"
 import { ChevronDown, Menu, X } from "lucide-react"
 
-import menu from "@/config/sidebar-links.json"
+import menu from "@/config/navigation-links.json"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar as ShadcnSidebar,
@@ -21,8 +21,13 @@ import {
 } from "@/components/ui/sidebar"
 
 type MenuLink = { name: string; url: string }
-type MenuSection = MenuLink & { hasChildren?: boolean; children?: MenuLink[] }
-type MenuEntry = MenuSection | { type: "separator" }
+type MenuSection = MenuLink & {
+  placement: "footer" | "sidebar" | "both"
+  sidebarName?: string
+  hasChildren?: boolean
+  children?: MenuLink[]
+}
+type MenuEntry = MenuSection | { type: "separator"; placement: "sidebar" }
 
 function isActive(pathname: string, url: string) {
   const currentPath = pathname.replace(/\/+$/, "") || "/"
@@ -115,30 +120,32 @@ function SidebarContents({ pathname }: { pathname: string }) {
           <SidebarGroup className="px-4">
             <SidebarGroupContent>
               <SidebarMenu>
-                {(menu.main as MenuEntry[]).map((item, index) => {
-                  if ("type" in item) {
+                {(menu as MenuEntry[])
+                  .filter((item) => item.placement !== "footer")
+                  .map((item, index) => {
+                    if ("type" in item) {
+                      return (
+                        <SidebarMenuItem key={`separator-${index}`} role="separator" className="py-2">
+                          <SidebarSeparator className="mx-0" />
+                        </SidebarMenuItem>
+                      )
+                    }
+
+                    if (item.hasChildren) {
+                      return <Submenu key={item.name} item={item} pathname={pathname} />
+                    }
+
                     return (
-                      <SidebarMenuItem key={`separator-${index}`} role="separator" className="py-2">
-                        <SidebarSeparator className="mx-0" />
+                      <SidebarMenuItem key={item.url}>
+                        <SidebarMenuButton
+                          render={<a href={item.url} />}
+                          isActive={isActive(pathname, item.url)}
+                        >
+                          {item.sidebarName ?? item.name}
+                        </SidebarMenuButton>
                       </SidebarMenuItem>
                     )
-                  }
-
-                  if (item.hasChildren) {
-                    return <Submenu key={item.name} item={item} pathname={pathname} />
-                  }
-
-                  return (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton
-                        render={<a href={item.url} />}
-                        isActive={isActive(pathname, item.url)}
-                      >
-                        {item.name}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )
-                })}
+                  })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
